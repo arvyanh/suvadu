@@ -142,6 +142,10 @@ pub enum Commands {
         /// Current working directory (for context-aware ranking)
         #[arg(long)]
         cwd: Option<String>,
+
+        /// Filter by executor type or name (e.g. "human", "agent")
+        #[arg(long)]
+        executor: Option<String>,
     },
 
     /// Configure Suvadu (interactive UI)

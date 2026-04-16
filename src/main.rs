@@ -88,7 +88,8 @@ fn run_command(command: Commands) -> Result<(), Box<dyn std::error::Error>> {
             offset,
             prefix,
             cwd,
-        } => commands::search::handle_get(&query, offset, prefix, cwd.as_deref()),
+            executor,
+        } => commands::search::handle_get(&query, offset, prefix, cwd.as_deref(), executor.as_deref()),
         Commands::Settings => commands::settings::handle_settings(),
         Commands::Status => commands::settings::handle_status(),
         Commands::Doctor => {
@@ -422,6 +423,7 @@ mod tests {
             offset: 0,
             prefix: false,
             cwd: None,
+            executor: None,
         }));
         assert!(!is_user_facing_command(&Commands::Init {
             target: cli::InitTarget::Zsh,

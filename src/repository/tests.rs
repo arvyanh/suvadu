@@ -623,7 +623,7 @@ fn test_recent_entries_shows_failed_commands() {
     .unwrap();
 
     // get_recent_entries should return BOTH invocations (no dedup)
-    let results = repo.get_recent_entries(10, 0, None, false, None).unwrap();
+    let results = repo.get_recent_entries(10, 0, None, false, None, None).unwrap();
     assert_eq!(results.len(), 2);
     // Most recent first
     assert_eq!(results[0].started_at, 2000);
@@ -662,7 +662,7 @@ fn test_recent_entries_with_cwd_boost() {
 
     // With boost_cwd=/project, /project commands should come first
     let results = repo
-        .get_recent_entries(10, 0, None, false, Some("/project"))
+        .get_recent_entries(10, 0, None, false, Some("/project"), None)
         .unwrap();
     assert_eq!(results.len(), 2);
     assert_eq!(results[0].command, "make test");
@@ -697,7 +697,7 @@ fn test_recent_entries_prefix_match() {
 
     // Prefix match for "git" should only return "git status"
     let results = repo
-        .get_recent_entries(10, 0, Some("git"), true, None)
+        .get_recent_entries(10, 0, Some("git"), true, None, None)
         .unwrap();
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].command, "git status");

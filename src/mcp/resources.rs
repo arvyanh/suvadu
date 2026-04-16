@@ -107,7 +107,7 @@ fn format_time(ms: i64) -> String {
 
 fn read_recent_history(repo: &Repository) -> Result<String, String> {
     let entries = repo
-        .get_recent_entries(20, 0, None, false, None)
+        .get_recent_entries(20, 0, None, false, None, None)
         .map_err(|e| format!("query failed: {e}"))?;
 
     if entries.is_empty() {

@@ -305,7 +305,7 @@ _suvadu_up_arrow_widget() {
     fi
 
     local result
-    result="$($_SUVADU_BIN get --query "$_SUVADU_QUERY" --offset $_SUVADU_OFFSET --prefix --cwd "$PWD" 2>/dev/null)"
+    result="$($_SUVADU_BIN get --query "$_SUVADU_QUERY" --offset $_SUVADU_OFFSET --prefix --cwd "$PWD" --executor human 2>/dev/null)"
 
     if [[ -n "$result" ]]; then
         LBUFFER="$result"
@@ -330,7 +330,7 @@ _suvadu_down_arrow_widget() {
     if [[ $_SUVADU_OFFSET -gt 0 ]]; then
         ((_SUVADU_OFFSET--))
         local result
-        result="$($_SUVADU_BIN get --query "$_SUVADU_QUERY" --offset $_SUVADU_OFFSET --prefix --cwd "$PWD" 2>/dev/null)"
+        result="$($_SUVADU_BIN get --query "$_SUVADU_QUERY" --offset $_SUVADU_OFFSET --prefix --cwd "$PWD" --executor human 2>/dev/null)"
         if [[ -n "$result" ]]; then
             LBUFFER="$result"
             RBUFFER=""

@@ -214,6 +214,8 @@ impl Repository {
     /// Used by arrow-key navigation so that every invocation (including
     /// failed commands) is accessible. When `boost_cwd` is provided,
     /// same-directory entries sort before others at the same recency tier.
+    /// When `executor` is provided, only entries matching that executor type
+    /// or name are returned (e.g. `"human"` skips agent commands).
     #[allow(clippy::cast_possible_wrap)]
     pub fn get_recent_entries(
         &self,
@@ -222,8 +224,11 @@ impl Repository {
         query: Option<&str>,
         prefix_match: bool,
         boost_cwd: Option<&str>,
+        executor: Option<&str>,
     ) -> DbResult<Vec<Entry>> {
-        let mut fb = FilterBuilder::new().with_query(query, prefix_match);
+        let mut fb = FilterBuilder::new()
+            .with_query(query, prefix_match)
+            .with_executor(executor);
 
         let cwd_order = if boost_cwd.is_some() {
             "CASE WHEN e.cwd = ? THEN 0 ELSE 1 END, "

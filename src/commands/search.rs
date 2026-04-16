@@ -80,6 +80,7 @@ pub fn handle_get(
     offset: usize,
     prefix: bool,
     cwd: Option<&str>,
+    executor: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let repo = Repository::init()?;
 
@@ -93,7 +94,7 @@ pub fn handle_get(
         None
     };
 
-    if let Some(cmd) = get_from_repo(&repo, query, offset, prefix, boost_cwd)? {
+    if let Some(cmd) = get_from_repo(&repo, query, offset, prefix, boost_cwd, executor)? {
         print!("{cmd}");
     }
 
@@ -108,9 +109,10 @@ fn get_from_repo(
     offset: usize,
     prefix: bool,
     boost_cwd: Option<&str>,
+    executor: Option<&str>,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let query_opt = if query.is_empty() { None } else { Some(query) };
-    let results = repo.get_recent_entries(1, offset, query_opt, prefix, boost_cwd)?;
+    let results = repo.get_recent_entries(1, offset, query_opt, prefix, boost_cwd, executor)?;
     Ok(results.into_iter().next().map(|e| e.command))
 }
 
@@ -169,15 +171,15 @@ mod tests {
         seed_entry(&repo, "s1", "echo newest", 3_000);
 
         // With no query, offset 0 returns the most recent entry
-        let result = get_from_repo(&repo, "", 0, false, None).unwrap();
+        let result = get_from_repo(&repo, "", 0, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("echo newest"));
 
         // Offset 1 returns the second most recent
-        let result = get_from_repo(&repo, "", 1, false, None).unwrap();
+        let result = get_from_repo(&repo, "", 1, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("echo new"));
 
         // Offset 2 returns the oldest
-        let result = get_from_repo(&repo, "", 2, false, None).unwrap();
+        let result = get_from_repo(&repo, "", 2, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("echo old"));
     }
 
@@ -190,18 +192,18 @@ mod tests {
         seed_entry(&repo, "s1", "git log", 3_000);
 
         // Query "git" should match git commands, most recent first
-        let result = get_from_repo(&repo, "git", 0, false, None).unwrap();
+        let result = get_from_repo(&repo, "git", 0, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("git log"));
 
-        let result = get_from_repo(&repo, "git", 1, false, None).unwrap();
+        let result = get_from_repo(&repo, "git", 1, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("git status"));
 
         // Query "docker" should match only the docker command
-        let result = get_from_repo(&repo, "docker", 0, false, None).unwrap();
+        let result = get_from_repo(&repo, "docker", 0, false, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("docker ps"));
 
         // No second docker match
-        let result = get_from_repo(&repo, "docker", 1, false, None).unwrap();
+        let result = get_from_repo(&repo, "docker", 1, false, None, None).unwrap();
         assert!(result.is_none());
     }
 
@@ -210,11 +212,11 @@ mod tests {
         let (_dir, repo) = test_repo();
 
         // No entries at all
-        let result = get_from_repo(&repo, "", 0, false, None).unwrap();
+        let result = get_from_repo(&repo, "", 0, false, None, None).unwrap();
         assert!(result.is_none());
 
         // With a query on empty DB
-        let result = get_from_repo(&repo, "git", 0, false, None).unwrap();
+        let result = get_from_repo(&repo, "git", 0, false, None, None).unwrap();
         assert!(result.is_none());
     }
 
@@ -227,18 +229,18 @@ mod tests {
         seed_entry(&repo, "s1", "docker ps", 3_000);
 
         // Prefix "git" should match both git commands
-        let result = get_from_repo(&repo, "git", 0, true, None).unwrap();
+        let result = get_from_repo(&repo, "git", 0, true, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("git log --oneline"));
 
-        let result = get_from_repo(&repo, "git", 1, true, None).unwrap();
+        let result = get_from_repo(&repo, "git", 1, true, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("git status"));
 
         // Prefix "docker" should match just docker ps
-        let result = get_from_repo(&repo, "docker", 0, true, None).unwrap();
+        let result = get_from_repo(&repo, "docker", 0, true, None, None).unwrap();
         assert_eq!(result.as_deref(), Some("docker ps"));
 
         // Prefix "xyz" matches nothing
-        let result = get_from_repo(&repo, "xyz", 0, true, None).unwrap();
+        let result = get_from_repo(&repo, "xyz", 0, true, None, None).unwrap();
         assert!(result.is_none());
     }
 }

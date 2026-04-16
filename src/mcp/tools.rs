@@ -418,7 +418,7 @@ fn handle_recent_commands(repo: &Repository, args: &Value) -> Result<String, Str
         repo.get_entries_filtered(limit, 0, &qf)
             .map_err(|e| format!("query failed: {e}"))?
     } else {
-        repo.get_recent_entries(limit, 0, None, false, directory)
+        repo.get_recent_entries(limit, 0, None, false, directory, None)
             .map_err(|e| format!("query failed: {e}"))?
     };
 
@@ -446,7 +446,7 @@ fn handle_command_status(repo: &Repository, args: &Value) -> Result<String, Stri
     }
 
     let entries = repo
-        .get_recent_entries(limit, 0, Some(command), true, directory)
+        .get_recent_entries(limit, 0, Some(command), true, directory, None)
         .map_err(|e| format!("query failed: {e}"))?;
 
     if entries.is_empty() {
