@@ -3,8 +3,10 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use super::{DialogState, SearchAction, SearchApp, VimMode};
 use crate::util;
 
+use super::MAX_QUERY_LEN;
+
 /// Maximum length for any text input field (query, filters, notes, etc.).
-const MAX_INPUT_LEN: usize = 2000;
+const MAX_INPUT_LEN: usize = MAX_QUERY_LEN;
 
 impl SearchApp {
     pub(super) fn handle_input(&mut self, key: KeyEvent) -> SearchAction {
@@ -210,6 +212,23 @@ impl SearchApp {
 
     fn handle_ctrl_shortcut(&mut self, code: KeyCode) -> Option<SearchAction> {
         match code {
+            KeyCode::Char('v') => {
+                if let Ok(mut clipboard) = arboard::Clipboard::new() {
+                    if let Ok(text) = clipboard.get_text() {
+                        let remaining = MAX_INPUT_LEN.saturating_sub(self.query.len());
+                        let to_append: String = text
+                            .chars()
+                            .filter(|c| !c.is_control())
+                            .take(remaining)
+                            .collect();
+                        if !to_append.is_empty() {
+                            self.query.push_str(&to_append);
+                            return Some(SearchAction::Reload);
+                        }
+                    }
+                }
+                return Some(SearchAction::Continue);
+            }
             KeyCode::Char('g') => {
                 self.dialog = DialogState::GoToPage {
                     input: String::new(),

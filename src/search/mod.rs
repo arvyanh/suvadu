@@ -3,6 +3,9 @@ mod format;
 mod input;
 mod render;
 
+/// Maximum length for the search query input.
+pub(super) const MAX_QUERY_LEN: usize = 2000;
+
 #[cfg(test)]
 mod tests;
 
@@ -252,8 +255,8 @@ impl SearchApp {
             if !event::poll(timeout)? {
                 continue;
             }
-            if let Event::Key(key) = event::read()? {
-                if key.kind == KeyEventKind::Press {
+            match event::read()? {
+                Event::Key(key) if key.kind == KeyEventKind::Press => {
                     match self.handle_input(key) {
                         SearchAction::Select(cmd) => return Ok(Some(cmd)),
                         SearchAction::Exit => return Ok(None),
@@ -262,6 +265,19 @@ impl SearchApp {
                         other => self.dispatch_action(other, repo)?,
                     }
                 }
+                Event::Paste(text) => {
+                    let remaining = MAX_QUERY_LEN.saturating_sub(self.query.len());
+                    let to_append: String = text
+                        .chars()
+                        .filter(|c| !c.is_control())
+                        .take(remaining)
+                        .collect();
+                    if !to_append.is_empty() {
+                        self.query.push_str(&to_append);
+                        self.reload_entries(repo)?;
+                    }
+                }
+                _ => {}
             }
         }
     }
